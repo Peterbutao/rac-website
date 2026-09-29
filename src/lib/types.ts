@@ -80,6 +80,34 @@ export interface MemberActivity {
   created_at: string;
 }
 
+export interface PendingAttendance {
+  id: number;
+  member_id: number;
+  event_key: string;
+  event_name: string;
+  event_type: 'activity' | 'meeting' | 'event' | 'project';
+  event_date: string | null;
+  volunteer_hours: number | null;
+  guest_name: string | null;
+  guest_email: string | null;
+  status: 'pending' | 'approved' | 'rejected';
+  reviewed_by: number | null;
+  reviewed_at: string | null;
+  rejection_reason: string | null;
+  created_at: string;
+}
+
+export interface AttendanceGuest {
+  id: number;
+  pending_attendance_id: number;
+  member_id: number;
+  event_name: string;
+  event_date: string | null;
+  guest_name: string;
+  guest_email: string | null;
+  created_at: string;
+}
+
 export interface Tag {
   id: number;
   name: string;
@@ -200,6 +228,16 @@ export interface Database {
         Row: MemberActivity;
         Insert: Omit<MemberActivity, 'id' | 'created_at'>;
         Update: Partial<Omit<MemberActivity, 'id' | 'created_at'>>;
+      };
+      pending_attendance: {
+        Row: PendingAttendance;
+        Insert: Omit<PendingAttendance, 'id' | 'status' | 'reviewed_by' | 'reviewed_at' | 'rejection_reason' | 'created_at'>;
+        Update: Partial<Omit<PendingAttendance, 'id' | 'member_id' | 'created_at'>>;
+      };
+      attendance_guests: {
+        Row: AttendanceGuest;
+        Insert: Omit<AttendanceGuest, 'id' | 'created_at'>;
+        Update: Partial<Omit<AttendanceGuest, 'id' | 'created_at'>>;
       };
       tags: {
         Row: Tag;

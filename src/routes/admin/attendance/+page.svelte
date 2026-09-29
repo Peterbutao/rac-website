@@ -27,8 +27,8 @@
 
     <div class="portal-page-header">
       <div>
-        <h2>Manage Meeting Attendance</h2>
-        <p>Track member attendance at meetings.</p>
+        <h2>Attendance approvals</h2>
+        <p>Review member attendance submissions before they become official.</p>
       </div>
       <div style="display:flex;gap:var(--space-3)">
         <button class="btn btn--outline" on:click={() => showBulkForm = !showBulkForm}>
@@ -46,6 +46,50 @@
     {#if form?.success}
       <div class="alert alert--success" style="margin-bottom:var(--space-5)">✓ Attendance updated successfully.</div>
     {/if}
+
+    <section class="pending-section">
+      <div class="section-heading">
+        <div>
+          <h3>Pending attendance submissions</h3>
+          <p>Review member submissions before adding them to the official attendance records.</p>
+        </div>
+        <span class="pending-count">{data.pendingAttendance.length} pending</span>
+      </div>
+
+      {#if data.pendingAttendance.length === 0}
+        <div class="empty-state pending-empty"><p>No attendance submissions are waiting for approval.</p></div>
+      {:else}
+        <div class="pending-list">
+          {#each data.pendingAttendance as submission (submission.id)}
+            <article class="pending-card">
+              <div class="pending-details">
+                <strong>{submission.member?.full_name ?? 'Unknown member'}</strong>
+                <span class="rac-number">{submission.member?.rac_number ?? '—'}</span>
+                <h4>{submission.event_name}</h4>
+                <span>{submission.event_type} · {submission.event_date ?? 'Date not set'}</span>
+                {#if submission.volunteer_hours}
+                  <span>{submission.volunteer_hours} volunteer hours</span>
+                {/if}
+                {#if submission.guest_name}
+                  <span>Guest: {submission.guest_name}{submission.guest_email ? ` (${submission.guest_email})` : ''}</span>
+                {/if}
+              </div>
+              <div class="pending-actions">
+                <form method="POST" action="?/approvePending">
+                  <input type="hidden" name="id" value={submission.id} />
+                  <button type="submit" class="btn btn--primary btn--sm">Approve</button>
+                </form>
+                <form method="POST" action="?/rejectPending" class="reject-form">
+                  <input type="hidden" name="id" value={submission.id} />
+                  <input name="rejection_reason" class="form-input" placeholder="Reason (optional)" aria-label="Rejection reason" />
+                  <button type="submit" class="btn btn--danger btn--sm">Reject</button>
+                </form>
+              </div>
+            </article>
+          {/each}
+        </div>
+      {/if}
+    </section>
 
     <!-- Bulk Attendance Form -->
     {#if showBulkForm}
@@ -319,4 +363,20 @@
   .alert--error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
 
   .rac-number { font-family: var(--font-mono); font-size: 0.8125rem; }
+  .pending-section { margin-bottom: var(--space-10); }
+  .section-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4); margin-bottom: var(--space-4); }
+  .section-heading h3 { margin: 0 0 var(--space-1); color: var(--near-black); }
+  .section-heading p { margin: 0; color: var(--text-muted); font-size: .875rem; }
+  .pending-count { padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); background: var(--gold-pale); color: var(--near-black); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+  .pending-list { display: grid; gap: var(--space-3); }
+  .pending-card { display: flex; justify-content: space-between; gap: var(--space-5); padding: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--white); }
+  .pending-details { display: flex; flex-direction: column; gap: var(--space-1); }
+  .pending-details h4 { margin: var(--space-2) 0 0; color: var(--near-black); }
+  .pending-details > span:not(.rac-number) { color: var(--text-muted); font-size: .8125rem; }
+  .pending-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-width: 230px; }
+  .pending-actions form { display: flex; gap: var(--space-2); }
+  .pending-actions .btn { white-space: nowrap; }
+  .reject-form .form-input { min-width: 0; }
+  .pending-empty { padding: var(--space-8) 0; }
+  @media (max-width: 700px) { .pending-card { flex-direction: column; } .pending-actions { min-width: 0; } }
 </style>

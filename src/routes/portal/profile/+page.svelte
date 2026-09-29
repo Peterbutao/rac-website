@@ -12,15 +12,11 @@
   let selectedCommitteeMemberId: number | null = null;
 
   $: m = data.member;
-  $: summary = data.profileSummary;
   $: if (m?.id !== selectedCommitteeMemberId) {
     selectedCommitteeMemberId = m?.id ?? null;
     selectedCommitteeIds = (data.memberCommitteeIds ?? []).map((id: number) => String(id));
   }
 
-  function money(value: number | null | undefined) {
-    return `MWK ${Number(value ?? 0).toLocaleString('en-MW', { maximumFractionDigits: 0 })}`;
-  }
 </script>
 
 <svelte:head>
@@ -32,13 +28,10 @@
 <div class="portal-page">
   <div class="container" style="padding-top:var(--space-10);padding-bottom:var(--space-16)">
 
-    <!-- Header -->
-    <div class="portal-page-header">
-      <div>
-        <h2>My Profile</h2>
-        <p>Your membership information and personal details.</p>
-      </div>
-
+    <div class="screen-intro">
+      <span class="screen-intro__eyebrow">Account</span>
+      <h1>My profile</h1>
+      <p>Manage your member details, committees, and account security.</p>
     </div>
 
     {#if form?.success}
@@ -52,12 +45,7 @@
       </div>
     {/if}
 
-    <!-- Info Box -->
-    <div class="info-box" style="margin-bottom:var(--space-8);padding:var(--space-5);background:rgba(232,23,93,0.06);border:1px solid rgba(232,23,93,0.22);border-radius:var(--radius-md)">
-      <p style="font-size:0.875rem;color:var(--near-black);margin:0;line-height:1.5">
-        <strong>📊 Member Points Calculation:</strong> Your points are calculated based on your dues fulfillment (40%), meeting attendance (35%), and volunteer hours (25%). Maintain a minimum of 3 committee selections to stay active.
-      </p>
-    </div>
+
 
     {#if !m}
       <div class="alert alert--warning" style="margin-bottom:var(--space-6)">
@@ -83,54 +71,6 @@
         <div class="identity-card__email">{m.gmail}</div>
         <div class="identity-card__since">
           Member since {m.joined_year ?? new Date(m.created_at).getFullYear()}
-        </div>
-      </div>
-
-      <div class="card profile-stats-card">
-        <div class="section-heading">
-          <div>
-            <h4>Member Profile</h4>
-            <p>Dues, attendance, service, activities, and points.</p>
-          </div>
-          <div class="points-pill">
-            <strong>{summary?.member_points ?? 0}</strong>
-            <span>points</span>
-          </div>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-tile">
-            <span>Dues Required</span>
-            <strong>{money(summary?.dues_required)}</strong>
-          </div>
-          <div class="stat-tile">
-            <span>Dues Paid</span>
-            <strong>{money(summary?.dues_paid)}</strong>
-          </div>
-          <div class="stat-tile">
-            <span>Balance</span>
-            <strong>{money(summary?.balance)}</strong>
-          </div>
-          <div class="stat-tile">
-            <span>Attendance</span>
-            <strong>{summary?.attendance_rate ?? 0}%</strong>
-          </div>
-          <div class="stat-tile">
-            <span>Meetings</span>
-            <strong>{summary?.meetings_attended ?? 0}/{summary?.meetings_recorded ?? 0}</strong>
-          </div>
-          <div class="stat-tile">
-            <span>Volunteer Hours</span>
-            <strong>{summary?.volunteer_hours ?? 0}</strong>
-          </div>
-          <div class="stat-tile">
-            <span>Activities Attended</span>
-            <strong>{summary?.activities_attended ?? 0}</strong>
-          </div>
-          <div class="stat-tile">
-            <span>Skills</span>
-            <strong>{m.skills ? 'Added' : 'Pending'}</strong>
-          </div>
         </div>
       </div>
 
@@ -355,6 +295,12 @@
         </div>
       {/if}
     </div>
+
+    <div class="profile-signout">
+      <form method="POST" action="/logout">
+        <button class="btn btn--outline profile-signout__button" type="submit">Sign out</button>
+      </form>
+    </div>
     {/if}
   </div>
 </div>
@@ -366,15 +312,18 @@
   margin: 0 auto;
   padding: 0 var(--space-6);
 }
-.portal-page-header {
+.profile-signout {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: var(--space-8);
-  gap: var(--space-4);
+  justify-content: center;
+  margin-top: var(--space-8);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
 }
-.portal-page-header h2 { color: var(--near-black); }
-.portal-page-header p { color: var(--text-muted); margin-top: var(--space-1); }
+
+.profile-signout__button {
+  color: var(--primary);
+  border-color: rgba(232, 23, 93, 0.35);
+}
 
 .profile-grid {
   display: grid;
@@ -433,8 +382,7 @@
 }
 
 .details-card,
-.committees-card,
-.profile-stats-card {
+.committees-card {
   border-radius: var(--radius-xl);
   grid-column: 2;
 }
@@ -450,38 +398,6 @@
 .section-heading p {
   margin-top: var(--space-1);
   font-size: 0.9rem;
-}
-
-.committee-count,
-.points-pill {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--gold-pale);
-  color: var(--near-black);
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.8125rem;
-  font-weight: 600;
-}
-
-.points-pill {
-  flex-direction: column;
-  gap: 0;
-  min-width: 82px;
-}
-
-.points-pill strong {
-  font-family: var(--font-display);
-  font-size: 1.55rem;
-  line-height: 1;
-}
-
-.points-pill span {
-  font-size: 0.7rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .committee-grid {
@@ -535,38 +451,6 @@
 .empty-copy {
   margin-top: var(--space-4);
   font-size: 0.9rem;
-}
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-
-.stat-tile {
-  min-height: 92px;
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--cream);
-}
-
-.stat-tile span {
-  display: block;
-  color: var(--text-light);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  line-height: 1.35;
-}
-
-.stat-tile strong {
-  display: block;
-  margin-top: var(--space-3);
-  color: var(--near-black);
-  font-size: 1.1rem;
-  line-height: 1.2;
 }
 
 .detail-row {
@@ -637,8 +521,7 @@
     font-size: 1.1rem;
   }
   .details-card,
-  .committees-card,
-  .profile-stats-card {
+  .committees-card {
     grid-column: auto;
   }
   .section-heading,
@@ -647,17 +530,8 @@
     align-items: stretch;
   }
   .committee-grid,
-  .stats-grid,
   .committees-list {
     grid-template-columns: 1fr;
-  }
-  .stat-tile {
-    min-height: auto;
-    padding: var(--space-3);
-  }
-  .stat-tile strong {
-    font-size: 1rem;
-    margin-top: var(--space-2);
   }
   .detail-row {
     flex-direction: column;
@@ -673,18 +547,19 @@
   .committee-badge {
     padding: var(--space-3);
   }
-  .info-box {
-    padding: var(--space-4) !important;
-  }
-  .points-pill {
-    min-width: 70px;
-  }
-  .points-pill strong {
-    font-size: 1.25rem;
-  }
-  .portal-page-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
+
 }
+
+  .screen-intro { margin-bottom: 22px; }
+  .screen-intro__eyebrow { color: var(--primary); font-size: .66rem; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+  .screen-intro h1 { margin: 7px 0 6px; color: #101828; font-size: clamp(1.45rem, 3vw, 2rem); letter-spacing: -.045em; }
+  .screen-intro p { color: #667085; font-size: .84rem; }
+  .identity-card { top: 104px; border-radius: 18px; background: #101828; box-shadow: var(--shadow-md); }
+  .identity-card__avatar { border: 0; background: rgba(216,63,106,.22); color: #ff86a8; }
+  .card { border-color: #e5eaf1; border-radius: 16px; box-shadow: var(--shadow-sm); }
+  .committees-card, .details-card { padding: 22px; }
+  .section-heading h4, .details-card h4 { color: #101828; }
+  .section-heading p, .empty-copy { color: #667085; }
+  .detail-row { border-bottom-color: #edf0f4; }
+  .profile-signout { justify-content: flex-start; margin-top: 24px; padding-top: 20px; border-top-color: #e5eaf1; }
 </style>

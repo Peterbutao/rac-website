@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
   import { enhance } from '$app/forms';
   import type { ActionData } from './$types';
   import logo from '$lib/assets/logo.png';
@@ -37,15 +37,7 @@
   <section class="join-hero">
     <div class="hero-shade"></div>
     <div class="hero-inner">
-      <div class="hero-copy">
-        <h1>JOIN THE<br /><span>CLUB</span></h1>
-        <p>
-          We welcome applications from people who are ready to serve, lead,
-          and grow together as part of the Rotaract family.
-        </p>
-        <br>
-      </div>
-      <!-- â”€â”€â”€ FORM SECTION â”€â”€â”€ -->
+
       <section class="form-wrap-section" id="apply">
         <div class="form-wrap-inner">
           {#if form?.success}
@@ -62,7 +54,7 @@
               <a href="/" class="btn-primary">Back to Home</a>
             </div>
           {:else}
-              
+
             <div class="form-progress">
               {#each Array(totalSteps) as _, i}
                 <div class="form-progress__step" class:active={step === i + 1} class:done={step > i + 1}>
@@ -74,13 +66,13 @@
                 {/if}
               {/each}
             </div>
-    
+
             {#if form?.error}
               <div class="alert alert--error form-alert">
                 âš ï¸ {form.error}
               </div>
             {/if}
-    
+
             <form
               method="POST"
               use:enhance={() => {
@@ -97,7 +89,7 @@
                 <!-- â”€â”€â”€ STEP 1 â”€â”€â”€ -->
                 <div class="form-step">
                   <p class="form-step__sub">Tell us a bit about yourself.</p>
-    
+
                   <div class="form-field">
                     <label class="form-label" for="full_name">Full Name *</label>
                     <input
@@ -114,7 +106,7 @@
                       <span class="form-error">{form.fieldErrors.full_name}</span>
                     {/if}
                   </div>
-    
+
                   <div class="form-row-2col">
                     <div class="form-field">
                       <label class="form-label" for="email">Email Address *</label>
@@ -149,7 +141,7 @@
                       {/if}
                     </div>
                   </div>
-    
+
                   <div class="form-row-2col">
                     <div class="form-field">
                       <label class="form-label" for="age">Age *</label>
@@ -184,15 +176,15 @@
                       {/if}
                     </div>
                   </div>
-    
+
                   <div class="form-nav">
                     <span></span>
                     <button type="button" class="btn-primary" on:click={nextStep}>
-                      Continue â†’
+                      Continue
                     </button>
                   </div>
                 </div>
-    
+
               {:else if step === 2}
                 <!-- â”€â”€â”€ STEP 2 â”€â”€â”€ -->
                 <input type="hidden" name="full_name"   value={full_name} />
@@ -200,10 +192,10 @@
                 <input type="hidden" name="phone"       value={phone} />
                 <input type="hidden" name="age"         value={age} />
                 <input type="hidden" name="occupation"  value={occupation} />
-    
+
                 <div class="form-step">
                   <p class="form-step__sub">Help us understand why you want to join and what you bring to the club.</p>
-    
+
                   <div class="form-field">
                     <label class="form-label" for="motivation">Why do you want to join? *</label>
                     <textarea
@@ -220,7 +212,7 @@
                       <span class="form-error">{form.fieldErrors.motivation}</span>
                     {/if}
                   </div>
-    
+
                   <div class="form-field">
                     <label class="form-label" for="skills">Skills & Expertise <span class="optional-label">(optional)</span></label>
                     <textarea
@@ -233,9 +225,9 @@
                     ></textarea>
                     <span class="form-hint">Skills that could benefit the club's projects and activities.</span>
                   </div>
-    
+
                   <div class="form-nav">
-                    <button type="button" class="btn-outline" on:click={prevStep}>â† Back</button>
+                    <button type="button" class="btn-outline" on:click={prevStep}>Back</button>
                     <button type="submit" class="btn-primary" disabled={submitting}>
                       {submitting ? 'Submittingâ€¦' : 'Submit Application'}
                     </button>
@@ -265,26 +257,7 @@
   </section>
 </main>
 
-<footer>
-  <div class="footer-inner">
-    <div class="footer-brand">
-      <div class="logo-wrap">
-        <div class="image-logo"><img src={logo} alt="Rotaract Club of Lilongwe logo" /></div>
-        <div>
-          <div class="logo-tagline">CREATE LASTING IMPACT</div>
-          <div class="logo-name">Rotaract Club of Lilongwe</div>
-        </div>
-      </div>
-      <p class="footer-about">
-        Chartered in 2015 and committed to building goodwill, friendship, and service in Lilongwe.
-      </p>
-    </div>
-    <div class="footer-bottom">
-      <span class="footer-copy">&copy; 2025 Rotaract Club of Lilongwe. All rights reserved.</span>
-      <span class="footer-tagline">CREATE LASTING IMPACT</span>
-    </div>
-  </div>
-</footer>
+
 
 <style>
   /* â”€â”€â”€ Hero â”€â”€â”€ */
@@ -346,7 +319,7 @@
     margin: 0 auto;
   }
 
-  
+
 
   /* â”€â”€â”€ Progress â”€â”€â”€ */
   .form-progress {
@@ -423,7 +396,7 @@
     box-shadow: 0 2px 12px rgba(26,26,26,.06);
   }
 
- 
+
   .form-step__sub {
     color: var(--text-muted);
     font-family: 'Plus Jakarta Sans', sans-serif;
