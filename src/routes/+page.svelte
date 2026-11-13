@@ -181,7 +181,7 @@
             <div>SERVE.</div>
             <div class="hero-headline-word" style="color:{PRIMARY}">FELLOW</div>
             <div class="headline-row">
-              <span>SHIP.</span>
+              <span style="color:{PRIMARY}">SHIP.</span>
               <span class="headline-cursive">action.</span>
             </div>
           </div>
@@ -332,7 +332,7 @@
         <div class="about-card-label dark">Rotary District covering Malawi, Zambia, Zimbabwe & Mozambique</div>
       </div>
       <div class="about-card">
-        <div class="about-card-value">Ages 18â€“30 +</div>
+        <div class="about-card-value">Ages 18 - 30 +</div>
         <div class="about-card-label">Young professionals & students united by service and leadership</div>
       </div>
       <div class="about-card">
@@ -684,7 +684,7 @@
   .hero-logo img { width: 400px; height: auto; }
   @media (min-width: 1024px) { .hero-logo { display: block; } }
   @media (max-width: 1023px) { .hero-logo { display: block; position: absolute; right: 0; top: 50%; transform: translateY(-50%); z-index: 0; opacity: 0.15; pointer-events: none; } .hero-logo img { width: 300px; height: auto; } .hero-wrapper { justify-content: flex-start; } }
-  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(232,23,93,.15); border-right: 1px solid rgba(232,23,93,.4); border-radius: 100px; padding: 6px 16px; margin-bottom: 32px; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; border-left: 1px solid rgba(232, 23, 93, 1); padding: 6px 16px; margin-bottom: 32px; }
   .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); display: inline-block; animation: pulse 2s infinite; }
   .badge-text { font-family: var(--font-jakarta); font-size: 11px; font-weight: 700; color: rgba(255,255,255,.8); letter-spacing: 1.5px; }
   .hero-headline { font-family: var(--font-display); font-size: clamp(60px, 9vw, 120px); color: white; line-height: .9; margin-bottom: 28px; }
