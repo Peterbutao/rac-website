@@ -115,7 +115,8 @@
                 <div class="app-card__name">{app.full_name}</div>
                 <div class="app-card__meta">
                   {app.age} yrs · {app.occupation} ·
-                  <span style="font-family:var(--font-mono);font-size:0.8125rem">{app.email}</span>
+                  <span style="font-family:var(--font-mono);font-size:0.8125rem">{app.email}</span> ·
+                  <a href="tel:{app.phone}" style="font-family:var(--font-mono);font-size:0.8125rem">{app.phone}</a>
                 </div>
               </div>
               <div class="app-card__header-right">
