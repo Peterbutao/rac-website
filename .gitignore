@@ -12,22 +12,6 @@ build/
 public/build/
 .wrangler/
 
-# Capacitor and Android generated files
-android/.gradle/
-android/.idea/
-android/.externalNativeBuild/
-android/.cxx/
-android/**/build/
-android/local.properties
-android/**/*.iml
-android/app/src/main/assets/public/
-android/app/src/main/assets/capacitor*.json
-*.apk
-*.aab
-*.aar
-*.jks
-*.keystore
-
 # SvelteKit
 .env
 .env.*
@@ -53,7 +37,6 @@ dev-server.pid
 # Static assets or temporary files
 *.tmp
 *.temp
-
 
 
 dev-server.err.log

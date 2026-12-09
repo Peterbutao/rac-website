@@ -73,35 +73,5 @@ The system brings together a public-facing website and a private member/admin po
 | Database & Auth | Supabase |
 | Styling | Custom design system (Svelte components + global CSS) |
 
-## Android app build
-
-The project includes a Capacitor Android wrapper and a static SvelteKit adapter for mobile builds.
-
-```powershell
-# Build and sync the Android app
-npm run cap:android
-
-# Build an Android APK
-npm run cap:build:apk
-
-# Open the native project in Android Studio
-npm run cap:open:android
-```
-
-The release APK uses the deployed SvelteKit site by default because the portal uses server loads and actions for authentication and data changes. To use a different deployment:
-
-```powershell
-$env:CAPACITOR_SERVER_URL = 'https://rotaractlilongwe.com'
-npm run cap:android
-```
-
-For shell-only local testing, explicitly use the bundled static files:
-
-```powershell
-$env:CAPACITOR_LOCAL_BUILD = 'true'
-npm run cap:android
-```
-
-The local bundle does not support authenticated server actions.
-
 The visual identity uses Playfair Display for headings, DM Sans for body text, and DM Mono for data — paired with the club's red, gold, and warm cream palette.
+
