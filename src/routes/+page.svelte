@@ -332,7 +332,7 @@
         <div class="about-card-label dark">Rotary District covering Malawi, Zambia, Zimbabwe & Mozambique</div>
       </div>
       <div class="about-card">
-        <div class="about-card-value">Ages 18â€“30 +</div>
+        <div class="about-card-value">Ages 18–30 +</div>
         <div class="about-card-label">Young professionals & students united by service and leadership</div>
       </div>
       <div class="about-card">

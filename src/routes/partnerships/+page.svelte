@@ -87,7 +87,7 @@
             Thank you, <strong>{form.contact_name}</strong>! Your partnership inquiry for <strong>{form.organization_name}</strong> has been received.
           </p>
           <p class="success-card__copy">
-            Our partnerships team will review your request and reach out to you at <strong>{form.email}</strong> within 3â€“5 business days.
+            Our partnerships team will review your request and reach out to you at <strong>{form.email}</strong> within 3–5 business days.
           </p>
           <a href="/" class="btn-primary">Back to Home</a>
         </div>
@@ -95,7 +95,7 @@
         <div class="form-header">
           <div class="section-pill dark">GET IN TOUCH</div>
           <h2>START A<br /><span>CONVERSATION</span></h2>
-          <p>Fill out the form below and we'll get back to you within 3â€“5 business days.</p>
+          <p>Fill out the form below and we'll get back to you within 3–5 business days.</p>
         </div>
 
         {#if form?.error}
