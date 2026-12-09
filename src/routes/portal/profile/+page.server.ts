@@ -9,24 +9,20 @@ export const load: PageServerLoad = async ({ parent, locals }) => {
       member,
       committees: [],
       memberCommitteeIds: [],
-      profileSummary: null
     };
   }
 
-  const [committeesResult, memberCommitteesResult, summaryResult] = await Promise.all([
+  const [committeesResult, memberCommitteesResult] = await Promise.all([
     locals.supabase.from('committees').select('*').eq('is_active', true).order('sort_order'),
-    locals.supabase.from('member_committees').select('committee_id').eq('member_id', member.id),
-    locals.supabase.from('member_profile_summary').select('*').eq('member_id', member.id).maybeSingle()
+    locals.supabase.from('member_committees').select('committee_id').eq('member_id', member.id)
   ]);
 
   console.log('✅ [Profile Load] Member:', member.full_name);
-  console.log('✅ [Profile Load] Profile Summary:', summaryResult.data);
 
   return {
     member,
     committees: committeesResult.data ?? [],
-    memberCommitteeIds: (memberCommitteesResult.data ?? []).map((row) => row.committee_id),
-    profileSummary: summaryResult.data ?? null
+    memberCommitteeIds: (memberCommitteesResult.data ?? []).map((row) => row.committee_id)
   };
 };
 

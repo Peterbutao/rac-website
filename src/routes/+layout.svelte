@@ -7,7 +7,7 @@
   import { user, member, loading } from '$lib/stores/auth';
   import { createClient } from '$lib/supabase';
   import { generateSEO, generateStructuredData, getOGImage, generateWebPageStructuredData } from '$lib/seo';
-  import { FileText, Users, User, BookOpen, Handshake, Heart, UserPlus, LogIn, Info, Layers, MoreVertical, File } from 'lucide-svelte';
+  import { FileText, Users, User, BookOpen, House, Calendar, ClipboardList, QrCode } from 'lucide-svelte';
 
   export let data;
 
@@ -55,8 +55,6 @@
     try { document.body.classList.add('site-theme'); } catch (e) { /* noop */ }
   });
 
-  let menuOpen = false;
-  let mobileMenuOpen = false;
   let scrolled = false;
   let committeePromptOpen = true;
   let committeePromptSaving = false;
@@ -65,9 +63,19 @@
   let selectedCommitteeMemberId: number | null = null;
 
   $: isPortal = $page.url.pathname.startsWith('/portal') || $page.url.pathname.startsWith('/admin');
+  $: isApp = isPortal || $page.url.pathname === '/';
   $: isAdmin  = $member?.is_admin ?? false;
-  $: isInductionPage = $page.url.pathname === '/about/11th-induction';
   $: isTracker = $page.url.pathname === '/endpolio/D9210-endpolionow-tracker';
+  $: pageTitle = $page.url.pathname === '/' ? 'Overview'
+    : $page.url.pathname.includes('/events') ? 'Events'
+    : $page.url.pathname.includes('/attendance') ? 'Attendance'
+    : $page.url.pathname.includes('/profile') ? 'My profile'
+    : $page.url.pathname.includes('/applications') ? 'Applications'
+    : $page.url.pathname.includes('/members') ? 'Members'
+    : $page.url.pathname.includes('/directory') ? 'Directory'
+    : $page.url.pathname.includes('/qr-codes') ? 'QR codes'
+    : $page.url.pathname.includes('/activities') ? 'Activities'
+    : 'Admin workspace';
   $: if (data.member?.id !== selectedCommitteeMemberId) {
     selectedCommitteeMemberId = data.member?.id ?? null;
     selectedCommitteeIds = (data.memberCommitteeIds ?? []).map((id: number) => String(id));
@@ -83,20 +91,11 @@
     !$member?.committee_onboarding_skipped_at &&
     (data.memberCommitteeIds?.length ?? 0) < 3;
 
-  function handleClickOutside(event: MouseEvent) {
-    const target = event.target as HTMLElement;
-    if (mobileMenuOpen && !target.closest('.mobile-menu-trigger') && !target.closest('.mobile-dropdown')) {
-      mobileMenuOpen = false;
-    }
-  }
-
   onMount(() => {
-    document.addEventListener('click', handleClickOutside);
     const handler = () => { scrolled = window.scrollY > 60; };
     window.addEventListener('scroll', handler);
     handler();
     return () => {
-      document.removeEventListener('click', handleClickOutside);
       window.removeEventListener('scroll', handler);
     };
   });
@@ -149,7 +148,65 @@
   </script>
 </svelte:head>
 
-{#if !isPortal && !isTracker}
+{#if isApp}
+<div class="app-shell">
+  <aside class="app-sidebar">
+    <a href="/" class="app-brand">
+      <span class="app-brand-mark"><img src="/logo.png" alt="" /></span>
+      <span>
+        <strong>Rotaract</strong>
+        <small>{isAdmin ? 'Admin workspace' : 'Member workspace'}</small>
+      </span>
+    </a>
+
+    <div class="app-sidebar-label">Workspace</div>
+    <nav class="app-nav" aria-label="Workspace navigation">
+      {#if isAdmin}
+        <a href="/admin" class:active={$page.url.pathname === '/admin'}><House size={18} /><span>Overview</span></a>
+        <a href="/admin/applications" class:active={$page.url.pathname.includes('applications')}><FileText size={18} /><span>Applications</span></a>
+        <a href="/admin/members" class:active={$page.url.pathname.includes('/admin/members')}><Users size={18} /><span>Members</span></a>
+        <a href="/admin/attendance" class:active={$page.url.pathname.includes('/admin/attendance')}><ClipboardList size={18} /><span>Attendance</span></a>
+        <a href="/admin/activities" class:active={$page.url.pathname.includes('activities')}><Calendar size={18} /><span>Activities</span></a>
+        <a href="/admin/qr-codes" class:active={$page.url.pathname.includes('qr-codes')}><QrCode size={18} /><span>QR codes</span></a>
+        <a href="/admin/directory" class:active={$page.url.pathname.includes('directory')}><BookOpen size={18} /><span>Directory</span></a>
+      {:else}
+        <a href="/" class:active={$page.url.pathname === '/'}><House size={18} /><span>Overview</span></a>
+        <a href="/portal/events" class:active={$page.url.pathname.includes('events')}><Calendar size={18} /><span>Events</span></a>
+        <a href="/portal/attendance" class:active={$page.url.pathname.includes('attendance')}><ClipboardList size={18} /><span>Attendance</span></a>
+        <a href="/portal/profile" class:active={$page.url.pathname.includes('profile')}><User size={18} /><span>My profile</span></a>
+      {/if}
+    </nav>
+
+    <div class="app-sidebar-footer">
+      {#if $member}
+        <div class="app-user-chip">
+          <span class="app-avatar">{$member.full_name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span>
+          <span><strong>{$member.full_name}</strong><small>{$member.rac_number}</small></span>
+        </div>
+      {/if}
+      <a href="/portal/profile" class="app-account-link"><User size={16} /> Account settings</a>
+    </div>
+  </aside>
+
+  <div class="app-content">
+    <header class="app-topbar">
+      <div>
+        <span class="app-kicker">{isAdmin ? 'Administration' : 'Member portal'}</span>
+        <h1>{pageTitle}</h1>
+      </div>
+      {#if $member}
+        <a href="/portal/profile" class="app-topbar-profile" aria-label="Open profile">
+          <span class="app-avatar">{$member.full_name.split(' ').map((part) => part[0]).slice(0, 2).join('')}</span>
+          <span class="app-topbar-name">{$member.full_name.split(' ')[0]}</span>
+        </a>
+      {/if}
+    </header>
+    <main class="app-page">
+      <slot />
+    </main>
+  </div>
+</div>
+{:else if !isTracker}
 <header class="site-header" class:scrolled={scrolled}>
   <div class=" site-header__inner">
     <a href="/" class="site-logo">
@@ -162,153 +219,58 @@
       </div>
     </a>
 
-    <nav class="site-nav" class:navscrolled={scrolled}>
-      {#if !isInductionPage}
-      <a href="/about"    class="mob site-nav__link nav-icon-link" on:click={() => menuOpen = false}>
-        <Info size={15} stroke-width={2.4} />
-        <span>About</span>
-      </a>
-      <a href="/projects" class="mob site-nav__link nav-icon-link" on:click={() => menuOpen = false}>
-        <Layers size={15} stroke-width={2.4} />
-        <span>Projects</span>
-      </a>
-      <a href="/partnerships" class="mob site-nav__link nav-icon-link" on:click={() => menuOpen = false}>
-        <Handshake size={15} stroke-width={2.4} />
-        <span>Partnerships</span>
-      </a>
-      <a href="/donate" class="mob site-nav__link nav-icon-link" on:click={() => menuOpen = false}>
-        <Heart size={15} stroke-width={2.4} />
-        <span>Donate</span>
-      </a>
-      <a href="/join"      class="mob site-nav__link nav-icon-link" on:click={() => menuOpen = false}>
-        <UserPlus size={15} stroke-width={2.4} />
-        <span>Join Us</span>
-      </a>
-      {/if}
 
-      {#if !isInductionPage}
-      {#if $user}
-      <!-- svelte-ignore a11y_consider_explicit_label -->
-      <a href="/portal"  class="site-nav__link site-nav__link--cta site-nav__link--mobile-auth" style="border-radius: 4rem;" on:click={() => menuOpen = false}>
-        Member Profile
-      </a>
-      {:else}
-      <a href="/login"   class="site-nav__link site-nav__link--cta nav-icon-link site-nav__link--mobile-auth" style="border-radius: 4rem;" on:click={() => menuOpen = false}>
-        <span>Member Login</span>
-      </a>
-      {/if}
-      
-      <!-- 3-dot mobile menu trigger -->
-      <button class="mobile-menu-trigger nav-icon-link" style="border-radius: 4rem;" on:click={() => mobileMenuOpen = !mobileMenuOpen} aria-label="Toggle navigation menu">
-        <MoreVertical size={20} stroke-width={2.4} />
-      </button>
-      {/if}
-      
-    </nav>
-
-    <!-- Mobile dropdown menu -->
-    {#if mobileMenuOpen}
-
-      <div class="mobile-dropdown" class:navscrolled={scrolled}>
-        {#if !isInductionPage}
-        <a href="/about" class="mobile-dropdown__link" on:click={() => mobileMenuOpen = false}>
-          <Info size={15} stroke-width={2.4} />
-          <span>About</span>
-        </a>
-        <a href="/projects" class="mobile-dropdown__link" on:click={() => mobileMenuOpen = false}>
-          <Layers size={15} stroke-width={2.4} />
-          <span>Projects</span>
-        </a>
-        <a href="/partnerships" class="mobile-dropdown__link" on:click={() => mobileMenuOpen = false}>
-          <Handshake size={15} stroke-width={2.4} />
-          <span>Partnerships</span>
-        </a>
-        <a href="/donate" class="mobile-dropdown__link" on:click={() => mobileMenuOpen = false}>
-          <Heart size={15} stroke-width={2.4} />
-          <span>Donate</span>
-        </a>
-        <a href="/join" class="mobile-dropdown__link" on:click={() => mobileMenuOpen = false}>
-          <UserPlus size={15} stroke-width={2.4} />
-          <span>Join Us</span>
-        </a>
-        <a href="/about/constitution" class="mobile-dropdown__link" on:click={() => mobileMenuOpen = false}>
-          <File size={15} stroke-width={2.4} />
-          <span>Constitution</span>
-        </a>
-        <a href="/about/reports" class="mobile-dropdown__link" on:click={() => mobileMenuOpen = false}>
-          <File size={15} stroke-width={2.4} />
-          <span>Annual Report</span>
-        </a>
-        {/if}
-       
-      </div>
-    {/if}
-
-  </div>
-</header>
-{:else if isPortal}
-<header class="portal-header nav_padding">
-  <div class="container portal-header__inner">
-    <a href="/" class="site-logo site-logo--light">
-      <span class="site-logo__wheel" aria-hidden="true">
-        <img src="/logo.png" alt="logo">
-      </span>
-      <div>
-        <span class="site-logo__name">Rotaract</span>
-        <span class="site-logo__sub">{isAdmin ? 'Admin Panel' : 'Member Portal'}</span>
-      </div>
-    </a>
-
-    <nav class="portal-nav">
-      {#if isAdmin}
-        <a href="/admin/applications" class="portal-nav__link" class:active={$page.url.pathname.includes('applications')}>Applications</a>
-        <a href="/admin/members"      class="portal-nav__link" class:active={$page.url.pathname.includes('/admin/members')}>Members</a>
-      {/if}
-      {#if isAdmin}
-      <a href="/portal/profile" class="portal-nav__link" class:active={$page.url.pathname === '/portal/profile'}>Profile</a>
-        <a href="/portal/members" class="portal-nav__link" class:active={$page.url.pathname === '/portal/members'}>Directory</a>
-      {/if}
-    </nav>
-
-    <div class="portal-header__user">
-      {#if $member}
-        <span class="rac-number">{$member.rac_number}</span>
-        <span class="portal-header__name">{$member.full_name.split(' ')[0]}</span>
-      {:else if $user}
-        <span class="portal-header__name" style="color:rgba(255,255,255,.68);font-size:0.875rem">{$user.email}</span>
-      {/if}
-      <form method="POST" action="/logout">
-        <button class="sign_out btn btn--ghost btn--sm" type="submit">Sign out</button>
-      </form>
-    </div>
   </div>
 </header>
 {/if}
 
-<main class:portal-main={isPortal} class:has-mobile-nav={isPortal && isAdmin}>
+{#if !isApp}
+<main>
   <slot />
 </main>
-
-{#if isPortal && isAdmin}
-<nav class="mobile-bottom-nav">
-  <a href="/admin/applications" class="mobile-nav-item" class:active={$page.url.pathname.includes('applications')}>
-    <FileText size={22} />
-    <span>Applications</span>
-  </a>
-  <a href="/admin/members" class="mobile-nav-item" class:active={$page.url.pathname.includes('/admin/members')}>
-    <Users size={22} />
-    <span>Members</span>
-  </a>
-  <a href="/portal/profile" class="mobile-nav-item" class:active={$page.url.pathname === '/portal/profile'}>
-    <User size={22} />
-    <span>Profile</span>
-  </a>
-  <a href="/portal/members" class="mobile-nav-item" class:active={$page.url.pathname === '/portal/members'}>
-    <BookOpen size={22} />
-    <span>Directory</span>
-  </a>
-</nav>
 {/if}
+
+{#if isApp}
+  {#if isAdmin}
+    <nav class="mobile-bottom-nav">
+      <a href="/admin" class="mobile-nav-item" class:active={$page.url.pathname === '/admin'}>
+        <House size={21} />
+        <span>Home</span>
+      </a>
+      <a href="/admin/attendance" class="mobile-nav-item" class:active={$page.url.pathname.includes('attendance')}>
+        <ClipboardList size={21} />
+        <span>Attendance</span>
+      </a>
+      <a href="/portal/profile" class="mobile-nav-item" class:active={$page.url.pathname === '/portal/profile'}>
+        <User size={21} />
+        <span>Profile</span>
+      </a>
+      <a href="/admin/directory" class="mobile-nav-item" class:active={$page.url.pathname === '/admin/directory'}>
+        <BookOpen size={21} />
+        <span>Directory</span>
+      </a>
+    </nav>
+   {:else}
+      <nav class="mobile-bottom-nav">
+        <a href="/" class="mobile-nav-item" class:active={$page.url.pathname === '/'}>
+          <House size={22} />
+          <span>Home</span>
+        </a>
+        <a href="/portal/events" class="mobile-nav-item" class:active={$page.url.pathname.includes('events')}>
+          <Calendar size={22} />
+          <span>Events</span>
+        </a>
+        <a href="/portal/attendance" class="mobile-nav-item" class:active={$page.url.pathname.includes('attendance')}>
+          <ClipboardList size={22} />
+          <span>Attendance</span>
+        </a>
+        <a href="/portal/profile" class="mobile-nav-item" class:active={$page.url.pathname === '/portal/profile'}>
+          <User size={22} />
+          <span>Profile</span>
+        </a>
+      </nav>
+   {/if}
+ {/if}
 
 {#if shouldShowCommitteePrompt}
   <div class="committee-prompt-backdrop" role="presentation">
@@ -403,11 +365,6 @@
   margin: 0 auto;
   padding: 0 var(--space-6);
 }
-.sign_out{
-  color: var(--primary);
-  background: rgba(275, 275, 275, 0.9);
-}
-
 .site-header {
   position: fixed;
   top: 0;
@@ -440,29 +397,6 @@ main.has-mobile-nav { padding-bottom: 70px; }
   margin: 0 auto;
   max-width: 1200px;
   padding: 0 5vw;
-}
-
-.nav-icon-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--white);
-  border-radius: var(--radius-sm);
-  transition: color var(--duration) var(--ease), background var(--duration) var(--ease);
-  text-decoration: none;
-  letter-spacing: 0.3px;
-}
-
-.navscrolled .nav-icon-link {
-  color: var(--near-black) !important;
-}
-
-.nav-icon-link:hover {
-  color: var(--primary) !important;
-  background: var(--cream-mid);
 }
 
 .site-logo {
@@ -503,36 +437,6 @@ main.has-mobile-nav { padding-bottom: 70px; }
   margin-top: 2px;
 }
 .site-logo--light .site-logo__sub { color: rgba(255,255,255,0.5); }
-
-.site-nav {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
-}
-.site-nav__link {
-  padding: var(--space-2) var(--space-3);
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--white);
-  border-radius: var(--radius-sm);
-  transition: color var(--duration) var(--ease), background var(--duration) var(--ease);
-  text-decoration: none;
-}
-
-/* .navscrolled .site-nav__link {
-  color: var(--near-black) !important;
-} */
-
-
-.site-nav__link:hover { color: var(--primary); background: var(--cream-mid); }
-.site-nav__link--cta {
-  background: var(--primary);
-  color: var(--white) !important;
-  padding: var(--space-2) var(--space-5);
-  margin-left: var(--space-2);
-}
-.site-nav__link--cta:hover { background: var(--dark-magenta); background-color: var(--dark-magenta); }
 
 .portal-header {
   background: rgba(26, 26, 26, .96);
@@ -585,9 +489,9 @@ main.has-mobile-nav { padding-bottom: 70px; }
   min-height: calc(100vh - 64px);
 }
 
-/* Mobile Bottom Navigation - Twitter Style */
+/* Bottom Navigation - Fixed at bottom of portal pages */
 .mobile-bottom-nav {
-  display: none;
+  display: flex;
   position: fixed;
   bottom: 0;
   left: 0;
@@ -599,6 +503,10 @@ main.has-mobile-nav { padding-bottom: 70px; }
   z-index: 200;
   padding: 8px 0;
   padding-bottom: max(8px, env(safe-area-inset-bottom));
+  border-radius: 5rem;
+  margin-bottom: 1vh;
+  margin-left: 10px;
+  margin-right: 10px;
 }
 
 .mobile-nav-item {
@@ -719,98 +627,9 @@ main.has-mobile-nav { padding-bottom: 70px; }
   gap: var(--space-3);
 }
 
-/* Mobile menu trigger - hidden on desktop, shown on mobile */
-.mobile-menu-trigger {
-  display: none;
-  cursor: pointer;
-  border: none;
-  background: none;
-  font: inherit;
-  outline: none;
-}
-
-/* Mobile dropdown menu */
-.mobile-dropdown {
-  display: none;
-  position: absolute;
-  top: 100%;
-  right: 5vw;
-  background: rgba(26, 26, 26, 0.97);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius-md);
-  padding: var(--space-2);
-  min-width: 220px;
-  z-index: 150;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
-}
-
-.mobile-dropdown__link {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: var(--space-3) var(--space-4);
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: rgba(255,255,255,0.85);
-  border-radius: var(--radius-sm);
-  transition: all 150ms var(--ease);
-  text-decoration: none;
-}
-
-.mobile-dropdown__link:hover {
-  color: var(--white) !important;
-  background: rgba(232, 23, 93, 0.15);
-}
-
-.mobile-dropdown__link--cta {
-  color: var(--primary) !important;
-  font-weight: 600;
-}
-
-.mobile-dropdown__link--cta:hover {
-  color: var(--gold-light) !important;
-}
-
-.navscrolled .mobile-dropdown {
-  border-color: rgba(0,0,0,0.08);
-}
-
-.navscrolled .mobile-dropdown__link {
-  color: rgba(255,255,255,0.85);
-}
-
 @media (max-width: 768px) {
-  .mobile-menu-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .mobile-dropdown {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .mob{
-    display: none;
-  }
   .site-header__inner{
     padding: 0 20px;
-  }
-
-  .site-nav__link--cta {
-    margin-left: 0;
-  }
-
-  .site-nav__link--mobile-auth {
-    display: inline-flex !important;
-    align-items: center;
-    gap: 6px;
-    padding: var(--space-2) var(--space-3);
-    font-size: 0.8rem;
-    white-space: nowrap;
   }
   .portal-header__user .rac-number,
   .portal-header__name { display: none; }
@@ -846,5 +665,90 @@ main.has-mobile-nav { padding-bottom: 70px; }
   .mobile-bottom-nav a span {
     font-size: 7px;
   }
+}
+
+/* Authenticated application shell */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--app-bg, #f4f7fb);
+}
+
+.app-sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  width: 252px;
+  padding: 24px 16px 18px;
+  background: #101828;
+  color: #fff;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 10px 28px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.app-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 12px;
+  background: var(--primary);
+  box-shadow: 0 8px 20px rgba(232, 23, 93, .28);
+  overflow: hidden;
+}
+
+.app-brand-mark img { width: 29px; height: 29px; object-fit: contain; }
+.app-brand strong, .app-brand small { display: block; }
+.app-brand strong { font-size: .96rem; letter-spacing: -.02em; }
+.app-brand small { margin-top: 3px; color: rgba(255,255,255,.48); font-size: .68rem; }
+.app-sidebar-label { padding: 0 12px 10px; color: rgba(255,255,255,.36); font-size: .65rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.app-nav { display: grid; gap: 4px; }
+.app-nav a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: rgba(255,255,255,.62); font-size: .82rem; font-weight: 650; text-decoration: none; transition: background .18s ease, color .18s ease; }
+.app-nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+.app-nav a.active { color: #fff; background: rgba(232,23,93,.18); box-shadow: inset 3px 0 0 var(--primary); }
+.app-nav a.active :global(svg) { color: #ff83a7; }
+.app-sidebar-footer { margin-top: auto; padding: 16px 8px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.app-user-chip { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 4px 4px 14px; }
+.app-user-chip > span:last-child { min-width: 0; }
+.app-user-chip strong, .app-user-chip small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-user-chip strong { color: #fff; font-size: .76rem; }
+.app-user-chip small { margin-top: 3px; color: rgba(255,255,255,.44); font-family: var(--font-mono); font-size: .64rem; }
+.app-avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff; font-size: .7rem; font-weight: 800; }
+.app-account-link { display: flex; align-items: center; gap: 8px; padding: 9px 4px; color: rgba(255,255,255,.45); font-size: .72rem; text-decoration: none; }
+.app-account-link:hover { color: #fff; }
+.app-content { width: calc(100% - 252px); min-width: 0; margin-left: 252px; }
+.app-topbar { position: sticky; top: 0; z-index: 80; display: flex; align-items: center; justify-content: space-between; min-height: 82px; padding: 16px clamp(24px, 4vw, 56px); border-bottom: 1px solid #e5eaf1; background: rgba(244,247,251,.88); backdrop-filter: blur(18px); }
+.app-kicker { display: block; margin-bottom: 4px; color: var(--primary); font-size: .65rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.app-topbar h1 { color: #101828; font-size: 1.32rem; letter-spacing: -.035em; }
+.app-topbar-profile { display: flex; align-items: center; gap: 10px; color: #101828; text-decoration: none; }
+.app-topbar-profile .app-avatar { background: #101828; color: #fff; }
+.app-topbar-name { font-size: .78rem; font-weight: 750; }
+.app-page { min-height: calc(100vh - 82px); padding: 30px clamp(24px, 4vw, 56px) 64px; background: #f4f7fb; }
+:global(.app-page > .portal-page) { min-height: 0; background: transparent; }
+:global(.app-page > .portal-page > .container) { max-width: 1240px; padding: 0 !important; }
+:global(.app-page .portal-page-header) { margin-bottom: 28px; }
+.mobile-bottom-nav { display: none; }
+
+@media (max-width: 900px) {
+  .app-sidebar { display: none; }
+  .app-content { width: 100%; margin-left: 0; }
+  .app-topbar { min-height: 70px; padding: 13px 18px; }
+  .app-topbar h1 { font-size: 1.05rem; }
+  .app-topbar-name { display: none; }
+  .app-page { min-height: calc(100vh - 70px); padding: 22px 16px 104px; }
+  .mobile-bottom-nav { display: flex; position: fixed; right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); left: 12px; z-index: 200; padding: 7px; border: 1px solid rgba(16,24,40,.08); border-radius: 18px; background: rgba(16,24,40,.96); box-shadow: 0 14px 30px rgba(16,24,40,.2); }
+  .mobile-nav-item { min-height: 54px; border-radius: 12px; }
+  .mobile-nav-item.active { background: rgba(232,23,93,.18); color: #ff83a7; }
+  .mobile-nav-item span { font-size: .62rem; letter-spacing: .02em; text-transform: none; }
 }
 </style>
